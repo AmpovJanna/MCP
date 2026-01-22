@@ -1,0 +1,304 @@
+{
+  "orders": {
+    "XYZ-789": {
+      "customer_name": "Иван Петров",
+      "customer_email": "ivan.petrov@example.com",
+      "customer_phone": "+359 888 123 456",
+      "product": "Лаптоп ASUS ROG Strix G16",
+      "quantity": 1,
+      "price": 2499.99,
+      "status": "shipped",
+      "shipping_address": "ул. Витоша 45, София 1000",
+      "created_at": "2024-01-15T10:30:00Z",
+      "notes": "Клиентът иска доставка следобед"
+    },
+    "ABC-123": {
+      "customer_name": "Мария Георгиева",
+      "customer_email": "maria.georgieva@gmail.com",
+      "customer_phone": "+359 877 234 567",
+      "product": "iPhone 15 Pro Max 256GB",
+      "quantity": 2,
+      "price": 2399.99,
+      "status": "shipped",
+      "shipping_address": "бул. България 102, Пловдив 4000",
+      "created_at": "2024-01-15T11:45:00Z",
+      "notes": ""
+    },
+    "DEF-456": {
+      "customer_name": "Петър Димитров",
+      "customer_email": "petar.dimitrov@abv.bg",
+      "customer_phone": "+359 899 345 678",
+      "product": "Samsung Galaxy S24 Ultra",
+      "quantity": 1,
+      "price": 1899.99,
+      "status": "shipped",
+      "shipping_address": "ул. Александровска 78, Варна 9000",
+      "created_at": "2024-01-14T09:20:00Z",
+      "notes": "Изпратено с Еконт"
+    },
+    "GHI-101": {
+      "customer_name": "Елена Стоянова",
+      "customer_email": "elena.stoyanova@yahoo.com",
+      "customer_phone": "+359 886 456 789",
+      "product": "MacBook Air M3 15\"",
+      "quantity": 1,
+      "price": 2199.99,
+      "status": "shipped",
+      "shipping_address": "ж.к. Младост 1, бл. 45, ап. 12, София 1784",
+      "created_at": "2024-01-15T14:00:00Z",
+      "notes": "Фирмена поръчка, нужна фактура"
+    },
+    "JKL-202": {
+      "customer_name": "Георги Николов",
+      "customer_email": "g.nikolov@techcorp.bg",
+      "customer_phone": "+359 878 567 890",
+      "product": "Dell UltraSharp 27\" 4K Monitor",
+      "quantity": 3,
+      "price": 649.99,
+      "status": "shipped",
+      "shipping_address": "бул. Цариградско шосе 115, София 1784",
+      "created_at": "2024-01-14T16:30:00Z",
+      "notes": "Корпоративен клиент - ShopMetrics Ltd."
+    },
+    "MNO-303": {
+      "customer_name": "Анна Василева",
+      "customer_email": "anna.vasileva@gmail.com",
+      "customer_phone": "+359 887 678 901",
+      "product": "Sony WH-1000XM5 Headphones",
+      "quantity": 1,
+      "price": 349.99,
+      "status": "delivered",
+      "shipping_address": "ул. Хан Крум 23, Бургас 8000",
+      "created_at": "2024-01-12T08:15:00Z",
+      "notes": "Доставено на 14.01"
+    },
+    "PQR-404": {
+      "customer_name": "Димитър Костов",
+      "customer_email": "d.kostov@mail.bg",
+      "customer_phone": "+359 898 789 012",
+      "product": "PlayStation 5 Digital Edition",
+      "quantity": 1,
+      "price": 449.99,
+      "status": "pending",
+      "shipping_address": "ул. Славянска 56, Стара Загора 6000",
+      "created_at": "2024-01-15T17:45:00Z",
+      "notes": "Подарък - да се опакова"
+    },
+    "STU-505": {
+      "customer_name": "Силвия Иванова",
+      "customer_email": "silviya.ivanova@company.bg",
+      "customer_phone": "+359 876 890 123",
+      "product": "Logitech MX Master 3S",
+      "quantity": 5,
+      "price": 109.99,
+      "status": "pending",
+      "shipping_address": "бул. Княз Борис I 25, Русе 7000",
+      "created_at": "2024-01-15T09:00:00Z",
+      "notes": "Офис доставка - 5 броя за екипа"
+    },
+    "VWX-606": {
+      "customer_name": "Николай Тодоров",
+      "customer_email": "n.todorov@startup.io",
+      "customer_phone": "+359 885 901 234",
+      "product": "Apple iPad Pro 12.9\" M2",
+      "quantity": 2,
+      "price": 1299.99,
+      "status": "processing",
+      "shipping_address": "ул. Граф Игнатиев 15, София 1000",
+      "created_at": "2024-01-14T13:20:00Z",
+      "notes": "Гравиране на гърба"
+    },
+    "YZA-707": {
+      "customer_name": "Красимира Методиева",
+      "customer_email": "k.metodieva@edu.bg",
+      "customer_phone": "+359 879 012 345",
+      "product": "Microsoft Surface Pro 9",
+      "quantity": 1,
+      "price": 1599.99,
+      "status": "pending",
+      "shipping_address": "ул. Патриарх Евтимий 42, Пловдив 4000",
+      "created_at": "2024-01-15T12:10:00Z",
+      "notes": "Студентска отстъпка приложена"
+    },
+    "BCD-808": {
+      "customer_name": "Стефан Борисов",
+      "customer_email": "stefan.borisov@gmail.com",
+      "customer_phone": "+359 888 111 222",
+      "product": "NVIDIA GeForce RTX 4080",
+      "quantity": 1,
+      "price": 1199.99,
+      "status": "shipped",
+      "shipping_address": "ж.к. Тракия, бл. 120, ап. 5, Пловдив 4023",
+      "created_at": "2024-01-13T15:40:00Z",
+      "notes": "Геймър - бърза доставка"
+    },
+    "EFG-909": {
+      "customer_name": "Ваня Колева",
+      "customer_email": "vanya.koleva@office.bg",
+      "customer_phone": "+359 877 222 333",
+      "product": "Canon EOS R6 Mark II",
+      "quantity": 1,
+      "price": 2499.99,
+      "status": "pending",
+      "shipping_address": "ул. Оборище 18, София 1504",
+      "created_at": "2024-01-15T16:55:00Z",
+      "notes": "Професионален фотограф"
+    },
+    "HIJ-010": {
+      "customer_name": "Борис Атанасов",
+      "customer_email": "b.atanasov@bank.bg",
+      "customer_phone": "+359 898 333 444",
+      "product": "Apple Watch Ultra 2",
+      "quantity": 1,
+      "price": 899.99,
+      "status": "delivered",
+      "shipping_address": "бул. Витоша 89, София 1000",
+      "created_at": "2024-01-11T10:25:00Z",
+      "notes": "VIP клиент"
+    },
+    "KLM-111": {
+      "customer_name": "Теодора Христова",
+      "customer_email": "teodora.h@design.bg",
+      "customer_phone": "+359 886 444 555",
+      "product": "Wacom Cintiq Pro 16",
+      "quantity": 1,
+      "price": 1499.99,
+      "status": "processing",
+      "shipping_address": "ул. Шипка 34, София 1504",
+      "created_at": "2024-01-14T11:00:00Z",
+      "notes": "Графичен дизайнер"
+    },
+    "NOP-212": {
+      "customer_name": "Александър Маринов",
+      "customer_email": "alex.marinov@dev.io",
+      "customer_phone": "+359 879 555 666",
+      "product": "Keychron Q1 Pro Mechanical Keyboard",
+      "quantity": 2,
+      "price": 199.99,
+      "status": "pending",
+      "shipping_address": "ж.к. Люлин 7, бл. 745, София 1324",
+      "created_at": "2024-01-15T18:30:00Z",
+      "notes": "Програмист - иска Gateron Brown switches"
+    }
+  },
+  "customers": {
+    "CUST-001": {
+      "name": "Иван Петров",
+      "email": "ivan.petrov@example.com",
+      "phone": "+359 888 123 456",
+      "total_orders": 5,
+      "loyalty_points": 450,
+      "registered_at": "2023-06-15T00:00:00Z"
+    },
+    "CUST-002": {
+      "name": "Мария Георгиева",
+      "email": "maria.georgieva@gmail.com",
+      "phone": "+359 877 234 567",
+      "total_orders": 12,
+      "loyalty_points": 1200,
+      "registered_at": "2022-11-20T00:00:00Z"
+    },
+    "CUST-003": {
+      "name": "Георги Николов",
+      "email": "g.nikolov@techcorp.bg",
+      "phone": "+359 878 567 890",
+      "total_orders": 45,
+      "loyalty_points": 8500,
+      "registered_at": "2021-03-10T00:00:00Z"
+    }
+  },
+  "products": {
+    "PROD-001": {
+      "name": "Лаптоп ASUS ROG Strix G16",
+      "category": "Laptops",
+      "price": 2499.99,
+      "stock": 15,
+      "reserved": 3
+    },
+    "PROD-002": {
+      "name": "iPhone 15 Pro Max 256GB",
+      "category": "Smartphones",
+      "price": 2399.99,
+      "stock": 50,
+      "reserved": 8
+    },
+    "PROD-003": {
+      "name": "Samsung Galaxy S24 Ultra",
+      "category": "Smartphones",
+      "price": 1899.99,
+      "stock": 35,
+      "reserved": 5
+    },
+    "PROD-004": {
+      "name": "MacBook Air M3 15\"",
+      "category": "Laptops",
+      "price": 2199.99,
+      "stock": 20,
+      "reserved": 2
+    },
+    "PROD-005": {
+      "name": "Sony WH-1000XM5 Headphones",
+      "category": "Audio",
+      "price": 349.99,
+      "stock": 100,
+      "reserved": 12
+    }
+  },
+  "email_templates": {
+    "shipping_confirmation": {
+      "subject": "🚚 Поръчка {{order_id}} е изпратена!",
+      "body": "Здравейте, {{customer_name}}!\n\nРадваме се да ви съобщим, че вашата поръчка {{order_id}} за \"{{product}}\" е изпратена!\n\nОчаквайте доставка в рамките на 2-3 работни дни.\n\nС уважение,\nЕкипът на ShopMetrics"
+    },
+    "order_confirmation": {
+      "subject": "✅ Поръчка {{order_id}} е приета",
+      "body": "Здравейте, {{customer_name}}!\n\nБлагодарим ви за поръчката!\n\nНомер: {{order_id}}\nПродукт: {{product}}\nЦена: {{price}} лв.\n\nЩе ви уведомим, когато поръчката бъде изпратена.\n\nС уважение,\nЕкипът на ShopMetrics"
+    },
+    "delivery_confirmation": {
+      "subject": "📦 Поръчка {{order_id}} е доставена",
+      "body": "Здравейте, {{customer_name}}!\n\nВашата поръчка {{order_id}} беше успешно доставена.\n\nНадяваме се да сте доволни! Ако имате въпроси, не се колебайте да се свържете с нас.\n\nС уважение,\nЕкипът на ShopMetrics"
+    }
+  },
+  "statistics": {
+    "total_orders": 15,
+    "pending_orders": 8,
+    "processing_orders": 3,
+    "shipped_orders": 2,
+    "delivered_orders": 2,
+    "total_revenue": 24549.85,
+    "average_order_value": 1636.66
+  },
+  "crm_activity": [
+    {
+      "ts": "2026-01-21T14:25:56Z",
+      "type": "order_status_update",
+      "order_id": "XYZ-789",
+      "before": "pending",
+      "after": "shipped",
+      "note": "Marked as shipped per request. Customer prefers afternoon delivery."
+    },
+    {
+      "ts": "2026-01-21T15:17:17Z",
+      "type": "order_status_update",
+      "order_id": "ABC-123",
+      "before": "pending",
+      "after": "shipped",
+      "note": "Marked as shipped per request (2026-01-21)."
+    },
+    {
+      "ts": "2026-01-22T06:26:26Z",
+      "type": "order_status_update",
+      "order_id": "GHI-101",
+      "before": "pending",
+      "after": "shipped",
+      "note": "Order marked as shipped per request."
+    },
+    {
+      "ts": "2026-01-22T06:37:18Z",
+      "type": "order_status_update",
+      "order_id": "JKL-202",
+      "before": "processing",
+      "after": "shipped",
+      "note": "Status updated to shipped per request."
+    }
+  ]
+}
