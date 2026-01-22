@@ -11,14 +11,54 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-key-change-me")
 
 
+def _is_in_scope(question: str) -> bool:
+    """UI-side scope guard.
+
+    Allow only CRM/email-operation style requests.
+    This is intentionally conservative to prevent general-chat questions.
+    """
+
+    q = (question or "").strip().lower()
+    if not q:
+        return True
+
+    allowed_keywords = [
+        # order / crm
+        "order",
+        "customer",
+        "crm",
+        "status",
+        "shipped",
+        "ship",
+        "deliver",
+        "delivered",
+        "track",
+        "update",
+        "mark",
+        "invoice",
+        # email ops
+        "email",
+        "send",
+        "notify",
+        "notification",
+    ]
+
+    # Strong allow: order id pattern like ABC-123
+    if re.search(r"\b[A-Z]{2,}-\d+\b", question.upper()):
+        return True
+
+    return any(k in q for k in allowed_keywords)
+
+
 def _extract_agent_response(output: str) -> str:
     """Extract ONLY the agent's response (final-facing text), excluding tool/debug chatter.
 
     UI-only parsing; does not modify the agent behavior.
 
     Heuristics (priority order):
-    1) Lines beginning with '[Agent Response]:'
-    2) 'Final/Answer/Result/Response/Output:' markers
+    1) A block that begins with '[Agent Response]:' and includes subsequent lines
+       until the next bracketed section/log marker.
+    2) 'Final/Answer/Result/Response/Output:' markers (single-line)
     3) Last non-debug line
     """
 
@@ -27,15 +67,49 @@ def _extract_agent_response(output: str) -> str:
 
     lines = output.split("\n")
 
-    # 1) Strong signal: explicit marker
-    agent_lines: list[str] = []
-    for raw in lines:
+    # 1) Strong signal: explicit marker, capture as a multi-line block.
+    # Some agent responses intentionally include multi-line JSON (pretty-printed).
+    blocks: list[str] = []
+    i = 0
+    while i < len(lines):
+        raw = lines[i]
         s = raw.strip()
         if s.lower().startswith("[agent response]:"):
-            agent_lines.append(s.split(":", 1)[1].strip())
+            # Capture inline remainder after the marker (may be empty)
+            first = s.split(":", 1)[1].lstrip()
+            collected: list[str] = [first] if first else []
 
-    if agent_lines:
-        return "\n".join([l for l in agent_lines if l])
+            # Capture subsequent lines that are part of the response block.
+            j = i + 1
+            while j < len(lines):
+                nxt = lines[j]
+                nxt_stripped = nxt.strip()
+                if not nxt_stripped:
+                    collected.append("")
+                    j += 1
+                    continue
+
+                # Stop when we hit a new bracketed section/log marker.
+                if re.match(r"^\[[^\]]+\]", nxt_stripped):
+                    break
+                if nxt_stripped.startswith("---"):
+                    break
+                if re.match(r"^\d{2}/\d{2}/\d{2}", nxt_stripped):
+                    break
+
+                collected.append(nxt.rstrip("\r"))
+                j += 1
+
+            block = "\n".join(collected).strip("\n")
+            if block.strip():
+                blocks.append(block)
+            i = j
+            continue
+        i += 1
+
+    if blocks:
+        # If multiple [Agent Response] blocks exist, join them.
+        return "\n\n".join([b for b in blocks if b.strip()])
 
     # 2) Secondary markers
     marker_prefixes = ("final:", "answer:", "result:", "response:", "output:")
@@ -76,6 +150,28 @@ def _extract_agent_response(output: str) -> str:
         return s
 
     return ""
+
+
+def _detect_email_log_path(output: str) -> str | None:
+    """If the run likely sent an email, return the log path.
+
+    The Email MCP tool returns JSON like: {"ok": true, "logged_to": "simulated_emails.txt"}
+    That JSON is included in tool results and may appear in raw output.
+    """
+
+    if not output:
+        return None
+
+    # Prefer explicit logged_to capture
+    m = re.search(r'"logged_to"\s*:\s*"([^"]+)"', output)
+    if m:
+        return m.group(1)
+
+    # Fallback heuristic if mention appears
+    if "simulated_emails.txt" in output:
+        return "simulated_emails.txt"
+
+    return None
 
 
 def _run_host_agent(question: str, timeout_s: int = 60) -> str:
@@ -142,17 +238,35 @@ def index():
         if user_text:
             chat.append({"role": "user", "text": user_text})
 
-        # Run agent
-        output = _run_host_agent(question)
-        agent_text = (_extract_agent_response(output) or "").strip()
+        if not _is_in_scope(user_text):
+            chat.append(
+                {
+                    "role": "agent",
+                    "text": "I can only help with CRM operations (orders/customers/status updates) and sending email notifications for those operations.",
+                    "raw": "",
+                }
+            )
+            session["chat"] = chat
+        else:
+            # Run agent
+            output = _run_host_agent(question)
+            agent_text = (_extract_agent_response(output) or "").strip()
 
-        # Append agent message (even if empty, show a fallback)
-        if not agent_text:
-            agent_text = "(No agent response detected. Enable Debug to view raw logs.)"
+            # If we likely sent an email, add a user-facing confirmation + log location
+            email_log_path = _detect_email_log_path(output)
+            if email_log_path:
+                agent_text = (
+                    (agent_text + "\n\n" if agent_text else "")
+                    + "Email notification sent.\n"
+                    + f"Email saved to: {email_log_path}"
+                )
 
-        chat.append({"role": "agent", "text": agent_text, "raw": output})
+            # Append agent message (even if empty, show a fallback)
+            if not agent_text:
+                agent_text = "(No agent response detected. Enable Debug to view raw logs.)"
 
-        session["chat"] = chat
+            chat.append({"role": "agent", "text": agent_text, "raw": output})
+            session["chat"] = chat
 
     # Debug toggle via query string (?debug=1)
     debug_enabled = request.args.get("debug", "0") == "1"
@@ -167,18 +281,18 @@ def index():
                 f'<div class="chat-bubble user"><div class="chat-meta user">You</div>{text}</div>'
             )
         else:
-            # agent bubble
             chat_html_parts.append(
                 f'<div class="chat-bubble agent"><div class="chat-meta agent">Agent</div>{text}</div>'
             )
             if debug_enabled:
                 raw = html.escape(msg.get("raw", "") or "")
-                chat_html_parts.append(
-                    '<details class="debug-details">'
-                    '<summary>Debug: raw agent logs</summary>'
-                    f'<pre class="debug-raw">{raw}</pre>'
-                    "</details>"
-                )
+                if raw:
+                    chat_html_parts.append(
+                        '<details class="debug-details">'
+                        '<summary>Debug: raw agent logs</summary>'
+                        f'<pre class="debug-raw">{raw}</pre>'
+                        "</details>"
+                    )
 
     chat_html = "\n".join(chat_html_parts)
     if not chat_html:
@@ -414,6 +528,42 @@ def index():
       color: var(--text-secondary);
     }}
 
+    /* Post-load typing indicator (normal POST can't stream, so this is a UX cue) */
+    .typing-row {{
+      max-width: 85%;
+      align-self: flex-start;
+      display: none;
+      gap: 10px;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border-bottom-left-radius: 6px;
+      background: rgba(13, 202, 240, 0.06);
+      border: 1px solid rgba(13, 202, 240, 0.25);
+    }}
+
+    .typing-dots {{
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }}
+
+    .typing-dot {{
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      opacity: 0.4;
+      animation: typing 1.2s infinite ease-in-out;
+    }}
+
+    .typing-dot:nth-child(2) {{ animation-delay: 0.15s; }}
+    .typing-dot:nth-child(3) {{ animation-delay: 0.3s; }}
+
+    @keyframes typing {{
+      0%, 60%, 100% {{ transform: translateY(0); opacity: 0.35; }}
+      30% {{ transform: translateY(-6px); opacity: 1; }}
+    }}
+
     /* Debug (collapsed by default) */
     .debug-details {{
       margin-left: 0;
@@ -467,7 +617,7 @@ def index():
             <a class="btn btn-sm btn-outline-secondary" href="{debug_toggle_href}">{debug_toggle_label}</a>
           </div>
           <div class="card-body">
-            <form method="post" action="/{debug_query}">
+            <form method="post" id="agentForm" action="/{debug_query}">
               <div class="mb-3">
                 <label for="question" class="form-label">What should the agent do?</label>
                 <input id="question" name="question" type="text" class="form-control" placeholder="e.g., is order ABC-123 shipped?" autocomplete="off" />
@@ -484,11 +634,19 @@ def index():
         <div class="card">
           <div class="card-header d-flex justify-content-between align-items-center">
             <span>Conversation</span>
-            <span class="badge bg-secondary">Agent response only</span>
+            <span class="badge bg-secondary">Scoped (CRM + Email)</span>
           </div>
           <div class="card-body p-0">
             <div class="chat-container" id="chatContainer">
               {chat_html}
+              <div class="typing-row" id="typingRow">
+                <div class="chat-meta agent" style="margin:0;">Agent</div>
+                <div class="typing-dots" aria-label="Agent is thinking">
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                  <span class="typing-dot"></span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -506,8 +664,19 @@ def index():
       }}
     }}
 
+    // Normal POST blocks the browser; we can only show the indicator on click
+    // (it will be visible briefly before navigation).
     document.addEventListener('DOMContentLoaded', function() {{
       scrollToBottom();
+
+      const form = document.getElementById('agentForm');
+      const typingRow = document.getElementById('typingRow');
+      if (form && typingRow) {{
+        form.addEventListener('submit', function() {{
+          typingRow.style.display = 'flex';
+          scrollToBottom();
+        }});
+      }}
     }});
   </script>
 </body>
